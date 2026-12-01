@@ -25,7 +25,7 @@ output "availability_domain" {
 }
 
 output "seed_bucket" {
-  value = oci_objectstorage_bucket.seed.name
+  value = var.seed_bucket_name
 }
 
 output "next_steps" {

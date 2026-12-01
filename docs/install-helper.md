@@ -84,12 +84,14 @@ terraform output helper_ui_url    # prints the UI URL
   (`/dev/oracleoci/oraclevd*`), tagged so the stack policy can find it;
 - a network security group (in the network compartment, `network_compartment_ocid`) allowing TCP 8443
   (web UI) and 22 (SSH) from `allowed_source_cidrs`, all egress;
-- the `oci-umt-seed-images` Object Storage bucket used while importing seed images;
+- no Object Storage bucket: the `oci-umt-seed-images` seed bucket (`seed_bucket_name`) is reused when it
+  already exists and otherwise created by the assistant in its compartment on the first seed import, so a
+  bucket left over from an earlier deployment no longer makes the stack fail;
 - (when `create_iam = true`) the `OfflineMigrationAssistant` tag namespace, a dynamic group matching the tagged instance
   in the Offline Migration Assistant compartment, and a policy granting it `manage instance-family` /
   `manage volume-family` / `use virtual-network-family` in `policy_scope_compartment_ocid` (default:
   tenancy), plus `manage instance-images` / `compute-image-capability-schema` / volume attachments in
-  its own compartment, object access to the seed bucket and `PAR_MANAGE` on that bucket (the image
+  its own compartment, object access to the seed bucket, `BUCKET_CREATE` for that bucket name and `PAR_MANAGE` on that bucket (the image
   import service reads the placeholder through a pre-authenticated request it creates on the
   Offline Migration Assistant's behalf); for *Create OCI instance based on ISO* additionally `read buckets` /
   `read objects` in the policy scope (the ISO picker) and

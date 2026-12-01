@@ -86,17 +86,10 @@ resource "oci_core_network_security_group_security_rule" "egress_all" {
 }
 
 # ---------------------------------------------------------------------------- object storage
-data "oci_objectstorage_namespace" "ns" {
-  compartment_id = var.tenancy_ocid
-}
-
-resource "oci_objectstorage_bucket" "seed" {
-  compartment_id = var.compartment_ocid
-  namespace      = data.oci_objectstorage_namespace.ns.namespace
-  name           = var.seed_bucket_name
-  access_type    = "NoPublicAccess"
-  freeform_tags  = { "oci-umt" = "seed-images" }
-}
+# The seed bucket is deliberately not a Terraform resource: bucket names are unique per namespace, so
+# creating it here failed whenever a bucket with that name already existed (e.g. left over from an
+# earlier deployment). The assistant reuses an existing bucket and creates it in var.compartment_ocid
+# on the first seed import when it is missing (see helper_app/oci/seed_image.py, _ensure_bucket).
 
 # ---------------------------------------------------------------------------- IAM (instance principal)
 resource "oci_identity_tag_namespace" "migration_tool" {
@@ -144,8 +137,9 @@ resource "oci_identity_policy" "helper" {
     "Allow dynamic-group ${local.dynamic_group} to manage objects in compartment id ${var.compartment_ocid} where target.bucket.name = '${var.seed_bucket_name}'",
     "Allow dynamic-group ${local.dynamic_group} to read buckets in compartment id ${var.compartment_ocid}",
     # the image import service reads the placeholder through a pre-authenticated request it creates on the
-    # caller's behalf; without PAR_MANAGE on the bucket the import fails silently and the image is deleted
-    "Allow dynamic-group ${local.dynamic_group} to manage buckets in compartment id ${var.compartment_ocid} where all {target.bucket.name = '${var.seed_bucket_name}', request.permission = 'PAR_MANAGE'}",
+    # caller's behalf; without PAR_MANAGE on the bucket the import fails silently and the image is deleted.
+    # BUCKET_CREATE lets the assistant create the seed bucket when it does not exist yet.
+    "Allow dynamic-group ${local.dynamic_group} to manage buckets in compartment id ${var.compartment_ocid} where all {target.bucket.name = '${var.seed_bucket_name}', any {request.permission = 'PAR_MANAGE', request.permission = 'BUCKET_CREATE'}}",
     "Allow dynamic-group ${local.dynamic_group} to read objectstorage-namespaces in tenancy",
     # "Create OCI instance based on ISO": the ISO picker lists buckets and objects anywhere in the policy scope,
     # and the image import reads the ISO the same way it reads the seed placeholder (through a PAR the
