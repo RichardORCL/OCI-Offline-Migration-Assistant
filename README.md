@@ -30,7 +30,7 @@ Workstation/Fusion and unmanaged KVM (a host that is not OLVM) are not supported
 
 ## Quick start
 
-[![Deploy to Oracle Cloud](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/RichardORCL/OCI-Offline-Migration-Assistant/raw/9780814c51edfc776edf99191671f748defed952/oci-offline-migration-assistant-stack.zip)
+[![Deploy to Oracle Cloud](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/RichardORCL/OCI-Offline-Migration-Assistant/raw/8cb1073286dfe89b536e4083a8fb9669f67745d6/oci-offline-migration-assistant-stack.zip)
 
 The button uses a verified stack revision. If an already-open Create stack page shows an older
 description, close it and open the button again. Existing stacks retain their saved configuration.
