@@ -146,6 +146,7 @@ variables:
   seed_bucket_name:
     type: string
     title: "Seed image bucket"
+    description: "Object Storage bucket for seed image imports. Reused if it already exists; otherwise the assistant creates it in its compartment on first use. The stack does not create it."
     default: "oci-umt-seed-images"
     pattern: "^[a-zA-Z0-9_.-]{1,256}$"
 
